@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>桌面备忘录 · 轻量版 v2.1.11 使用手册</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --paper: #ffffff;
+    --ink: #1b1f24;
+    --ink2: #4b5563;
+    --ink3: #7b8494;
+    --line: #e4e7ec;
+    --accent: #2f6fed;
+    --accent-soft: #eaf1ff;
+    --red: #e5484d;
+    --blue: #3b82f6;
+    --orange: #f59e0b;
+    --green: #22a06b;
+    --code-bg: #f1f3f6;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 8px 24px rgba(16, 24, 40, .06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151a;
+      --paper: #1a1e25;
+      --ink: #e8ebf0;
+      --ink2: #b3bcc9;
+      --ink3: #8a94a3;
+      --line: #2b313b;
+      --accent: #7aa7ff;
+      --accent-soft: #1e2a40;
+      --code-bg: #222831;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    font-family: Consolas, "Cascadia Mono", "SFMono-Regular", Menlo, monospace;
+    font-size: .9em;
+    background: var(--code-bg);
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+  .layout {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 20px 72px;
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    gap: 28px;
+  }
+  /* ---------- 封面 ---------- */
+  .hero {
+    grid-column: 1 / -1;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 30px 32px;
+    box-shadow: var(--shadow);
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .hero h1 {
+    margin: 0 0 6px;
+    font-size: 27px;
+    letter-spacing: -.3px;
+    line-height: 1.35;
+  }
+  .hero p { margin: 0; color: var(--ink2); max-width: 560px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .badge {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .hero-art {
+    flex: 0 0 236px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #eef3ff, #f8fafc);
+    border: 1px solid var(--line);
+    padding: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .hero-art { background: linear-gradient(145deg, #1c2536, #1a1e25); }
+  }
+  .mini-win {
+    background: var(--paper);
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    padding: 10px 12px;
+    font-size: 11px;
+    color: var(--ink2);
+    box-shadow: 0 4px 12px rgba(16, 24, 40, .08);
+  }
+  .mini-top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
+  .mini-time { font-size: 19px; font-weight: 700; color: var(--ink); letter-spacing: .5px; }
+  .mini-date { line-height: 1.25; font-size: 10px; color: var(--ink3); margin-left: 6px; }
+  .mini-capsule { display: flex; gap: 3px; }
+  .mini-capsule i { width: 12px; height: 12px; border-radius: 50%; background: var(--code-bg); display: block; border: 1px solid var(--line); }
+  .mini-row { display: flex; align-items: center; gap: 6px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 11px; color: var(--ink); }
+  .mini-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+  .mini-row b { width: 3px; height: 14px; border-radius: 2px; background: var(--orange); flex: 0 0 3px; }
+  .mini-row.r1 b { background: var(--red); }
+  .mini-row.r2 b { background: var(--blue); }
+  .mini-row.r4 b { background: var(--green); }
+  .mini-due { margin-left: auto; font-size: 10px; padding: 1px 5px; border-radius: 4px; background: #fff1e0; color: #b45309; white-space: nowrap; }
+  .mini-add { margin-top: 8px; text-align: center; font-size: 10.5px; color: var(--accent); border: 1px dashed var(--line); border-radius: 7px; padding: 4px 0; }
+  /* ---------- 目录 ---------- */
+  .toc {
+    position: sticky;
+    top: 20px;
+    align-self: start;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 14px;
+    box-shadow: var(--shadow);
+    max-height: calc(100vh - 40px);
+    overflow: auto;
+  }
+  .toc h2 { margin: 0 0 8px; padding: 0 8px; font-size: 12px; letter-spacing: 1px; color: var(--ink3); font-weight: 700; }
+  .toc a {
+    display: block;
+    padding: 5px 8px;
+    border-radius: 7px;
+    color: var(--ink2);
+    font-size: 13.5px;
+  }
+  .toc a:hover { background: var(--code-bg); color: var(--ink); text-decoration: none; }
+  .toc a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  /* ---------- 正文 ---------- */
+  main { min-width: 0; }
+  section.card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 26px 30px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+    scroll-margin-top: 16px;
+  }
+  section.card h2 {
+    margin: 0 0 14px;
+    font-size: 20px;
+    letter-spacing: -.2px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .num {
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  h3 { font-size: 15.5px; margin: 22px 0 8px; }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0; padding-left: 22px; }
+  li { margin: 5px 0; }
+  .lead { color: var(--ink2); margin-top: -4px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .tile {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: var(--code-bg);
+  }
+  .tile h4 { margin: 0 0 4px; font-size: 14px; }
+  .tile p { margin: 0; font-size: 13.5px; color: var(--ink2); }
+  .step { display: flex; gap: 12px; align-items: flex-start; padding: 9px 0; }
+  .step + .step { border-top: 1px solid var(--line); }
+  .step .dot {
+    flex: 0 0 24px;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-top: 2px;
+  }
+  .step b { display: block; font-size: 14.5px; }
+  .step span { display: block; color: var(--ink2); font-size: 13.5px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13.5px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--code-bg); color: var(--ink2); font-weight: 600; font-size: 13px; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+  .table-wrap table { margin: 0; }
+  .table-wrap th { border-radius: 0; }
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 10px 10px 0;
+    padding: 11px 15px;
+    margin: 14px 0;
+    font-size: 13.5px;
+    color: var(--ink2);
+  }
+  .callout b { color: var(--ink); }
+  .callout.warn { border-left-color: var(--orange); background: #fff8ec; }
+  @media (prefers-color-scheme: dark) {
+    .callout.warn { background: #2a2418; }
+  }
+  .kbd {
+    display: inline-block;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    padding: 1px 7px;
+    border-radius: 5px;
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .prio { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+  .p1 { background: var(--red); }
+  .p2 { background: var(--blue); }
+  .p3 { background: var(--orange); }
+  .p4 { background: var(--green); }
+  details {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0 16px;
+    margin: 9px 0;
+    background: var(--paper);
+  }
+  details summary {
+    cursor: pointer;
+    padding: 11px 0;
+    font-weight: 600;
+    font-size: 14px;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::before {
+    content: "+";
+    width: 18px; height: 18px;
+    border-radius: 5px;
+    background: var(--code-bg);
+    color: var(--ink2);
+    font-weight: 500;
+    font-size: 14px;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex: 0 0 18px;
+  }
+  details[open] summary::before { content: "−"; }
+  details .body { padding: 0 0 12px 26px; color: var(--ink2); font-size: 13.5px; }
+  details .body p:first-child { margin-top: 0; }
+  footer {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: var(--ink3);
+    font-size: 12.5px;
+    padding-top: 6px;
+  }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; font-size: 13px; }
+  .flow span.node { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; }
+  .flow i { color: var(--ink3); font-style: normal; }
+  /* ---------- 配图 ---------- */
+  .fig {
+    margin: 18px 0 8px;
+    padding: 16px 16px 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--code-bg);
+  }
+  .fig svg { display: block; width: 100%; height: auto; }
+  .fig figcaption {
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: var(--ink3);
+    text-align: center;
+    line-height: 1.6;
+  }
+  .fig-legend {
+    list-style: none;
+    margin: 14px 0 2px;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px 16px;
+  }
+  .fig-legend li {
+    display: flex;
+    gap: 9px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink2);
+  }
+  .fig-legend .n {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .fig-legend b { color: var(--ink); }
+  /* SVG 标注文字（随主题变色） */
+  .anno { font-size: 11.5px; fill: var(--ink2); }
+  .anno-b { font-size: 12.5px; font-weight: 600; fill: var(--ink); }
+  .anno-s { font-size: 10.5px; fill: var(--ink3); }
+  .dash { fill: none; stroke: var(--ink3); stroke-width: 1; stroke-dasharray: 3 3; }
+  /* SVG 里的窗口配色（固定浅色，作为软件截图式的示意） */
+  .m-ink { fill: #1b1f24; }
+  .m-ink2 { fill: #5b6472; }
+  .m-ink3 { fill: #8a94a3; }
+  .m-line { stroke: #e4e7ec; }
+  .m-window { fill: #ffffff; stroke: #dfe4ec; stroke-width: 1; }
+  .m-shadow { filter: url(#wsh); }
+  .n-badge { fill: var(--accent); }
+  .n-text { fill: #ffffff; font-size: 11.5px; font-weight: 700; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; padding: 16px 12px 48px; gap: 16px; }
+    .toc { position: static; max-height: none; display: flex; flex-wrap: wrap; gap: 4px; padding: 10px; }
+    .toc h2 { width: 100%; margin-bottom: 2px; }
+    .toc a { padding: 4px 9px; background: var(--code-bg); font-size: 12.5px; }
+    .hero { padding: 22px 20px; }
+    .hero-art { display: none; }
+    section.card { padding: 20px 18px; }
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff; font-size: 12px; }
+    .layout { display: block; max-width: none; padding: 0; }
+    .toc { display: none; }
+    section.card, .hero { box-shadow: none; break-inside: avoid; margin-bottom: 12px; }
+    details { break-inside: avoid; }
+    details:not([open]) .body { display: block; }
+  }
+</style>
+</head>
+<body>
+<!-- 公共 defs：阴影、渐隐渐变、箭头 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="wsh" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#101828" flood-opacity="0.13"/>
+    </filter>
+    <linearGradient id="fadeG" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1b1f24" stop-opacity="0.92"/>
+      <stop offset="0.55" stop-color="#1b1f24" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#1b1f24" stop-opacity="0.04"/>
+    </linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2f6fed"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/>
+    </marker>
+  </defs>
+</svg>
+<div class="layout">
+
+  <!-- ================= 封面 ================= -->
+  <header class="hero">
+    <div>
+      <h1>桌面备忘录 · 轻量版使用手册</h1>
+      <p>一个常驻桌面角落的小工具：记待办、设截止、到点提醒，还能贴在桌面边缘当窄条看。单文件绿色版，双击即用；日志就放在程序旁边，随时可查。</p>
+      <div class="badges">
+        <span class="badge">版本 v2.1.11</span>
+        <span class="badge">Windows 10 / 11</span>
+        <span class="badge">无需安装</span>
+        <span class="badge">约 333 KB</span>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="mini-win">
+        <div class="mini-top">
+          <div><span class="mini-time">11:36</span><span class="mini-date">周四<br>12月24日</span></div>
+          <div class="mini-capsule"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="mini-row r1"><b></b>提交报销单给财务<span class="mini-due">已完成</span></div>
+        <div class="mini-row r1"><b></b>部门 AI 思维沟通会<span class="mini-due">已逾期</span></div>
+        <div class="mini-row r2"><b></b>确认油管视频侵权问题<span class="mini-due">明天 09:00</span></div>
+        <div class="mini-row r4"><b></b>贴 4545</div>
+        <div class="mini-add">＋ 添加待办</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= 目录 ================= -->
+  <nav class="toc" aria-label="目录">
+    <h2>目录</h2>
+    <a href="#start">1. 快速上手</a>
+    <a href="#ui">2. 界面一览</a>
+    <a href="#todo">3. 添加与编辑待办</a>
+    <a href="#remind">4. 截止提醒与确认</a>
+    <a href="#prio">5. 四档优先级</a>
+    <a href="#pass">6. 穿透模式</a>
+    <a href="#dock">7. 贴边隐藏</a>
+    <a href="#settings">8. 设置项说明</a>
+    <a href="#log">9. 月度日志</a>
+    <a href="#hotkey">10. 快捷键与托盘</a>
+    <a href="#data">11. 数据与备份</a>
+    <a href="#faq">12. 常见问题</a>
+  </nav>
+
+  <main>
+
+    <!-- 1 -->
+    <section class="card" id="start">
+      <h2><span class="num">1</span>快速上手</h2>
+      <p class="lead">三步就能用起来，不用安装、不用登录，所有数据只存在本机。</p>
+      <div class="step"><span class="dot">1</span><div><b>双击运行</b><span>双击「桌面备忘录.exe」即可。Windows 10 / 11 自带 .NET Framework 4.8，不需要另装运行库。若弹出蓝色「Windows 已保护你的电脑」，点「更多信息 → 仍要运行」；Windows 11 的「智能应用控制」拦截见第 12 节。</span></div></div>
+      <div class="step"><span class="dot">2</span><div><b>写下第一件事</b><span>点窗口底部的「＋ 添加待办」，输入标题，选一个优先级；需要提醒就点「截止时间」选日期和时间，最后点「保存」。</span></div></div>
+      <div class="step"><span class="dot">3</span><div><b>把它放到顺手的位置</b><span>按住顶部空白处拖动窗口，拖到屏幕边角；也可以只留一条窄条贴在屏幕边缘——点顶栏的「贴边隐藏」图标，鼠标移过去就滑出来。</span></div></div>
+      <div class="callout">
+        <b>升级提示：</b>程序只允许运行一个实例。如果旧版本还在托盘里，双击新 exe 只会唤起旧窗口。请先右键任务栏右下角托盘图标，核对菜单顶部的版本号，点「退出」后再启动新版。
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="card" id="ui">
+      <h2><span class="num">2</span>界面一览</h2>
+      <p class="lead">整个窗口由上到下只有三块：顶栏、待办列表、添加按钮。</p>
+
+      <figure class="fig">
+        <svg viewBox="0 0 720 432" role="img" aria-label="主界面结构示意图">
+          <rect x="190" y="18" width="340" height="396" rx="14" class="m-window m-shadow"/>
+          <!-- 顶栏 -->
+          <text x="208" y="60" font-size="24" font-weight="700" class="m-ink">11:36</text>
+          <text x="280" y="46" font-size="10.5" class="m-ink2">周四</text>
+          <text x="280" y="59" font-size="10.5" class="m-ink2">12月24日</text>
+          <text x="338" y="53" font-size="10.5" class="m-ink3">冬月初六</text>
+          <rect x="414" y="29" width="102" height="26" rx="13" fill="#f1f3f6"/>
+          <g fill="none" stroke="#5b6472" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+            <g transform="translate(430,42)"><path d="M-4,-4.5 H4 M0,-4.5 V-1 M-2,1 L-4,3.8 H4 L2,1 Z M0,3.8 V5.5"/></g>
+            <g transform="translate(448,42)" stroke="#2f6fed"><path d="M-5,0 Q0,-4.5 5,0 Q0,4.5 -5,0 Z"/><circle r="1.5" fill="#2f6fed" stroke="none"/></g>
+            <g transform="translate(466,42)"><path d="M4,-4 L-1,0 L4,4 M-3,-4.5 V4.5"/></g>
+            <g transform="translate(484,42)"><circle r="2"/><path d="M0,-5 V-3.4 M0,3.4 V5 M-5,0 H-3.4 M3.4,0 H5 M-3.5,-3.5 L-2.4,-2.4 M2.4,2.4 L3.5,3.5 M3.5,-3.5 L2.4,-2.4 M-2.4,2.4 L-3.5,3.5"/></g>
+            <g transform="translate(502,42)"><path d="M-4.5,-1 V3.5 H4.5 V-1 M-2.3,-1.8 L0,0.7 L2.3,-1.8"/></g>
+          </g>
+          <line x1="202" y1="74" x2="518" y2="74" class="m-line"/>
+          <!-- 第 1 行 -->
+          <circle cx="222" cy="111" r="7.5" fill="none" stroke="#c3cad4" stroke-width="1.3"/>
+          <rect x="242" y="100" width="4" height="22" rx="2" fill="#e5484d"/>
+          <text x="256" y="115.5" font-size="12.5" class="m-ink">提交报销单给财务</text>
+          <circle cx="364" cy="111" r="3.2" fill="#e5484d"/>
+          <text x="372" y="115" font-size="10" fill="#c0353a">紧急重要</text>
+          <rect x="432" y="101" width="78" height="20" rx="5" fill="#fff1e0"/>
+          <text x="471" y="115" font-size="9.5" fill="#b45309" text-anchor="middle">已逾期 26 分钟</text>
+          <!-- 第 2 行：悬停状态 -->
+          <rect x="200" y="137" width="320" height="40" rx="8" fill="#f3f6fb"/>
+          <circle cx="222" cy="157" r="7.5" fill="none" stroke="#c3cad4" stroke-width="1.3"/>
+          <rect x="242" y="146" width="4" height="22" rx="2" fill="#3b82f6"/>
+          <text x="256" y="161.5" font-size="12.5" class="m-ink">部门 AI 沟通会</text>
+          <circle cx="362" cy="157" r="3.2" fill="#3b82f6"/>
+          <text x="370" y="161" font-size="10" fill="#1d5fc4">重要不紧急</text>
+          <g fill="none" stroke="#5b6472" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+            <g transform="translate(482,157)"><path d="M-4.5,4.5 L-3.5,1 L2.5,-5 L4.5,-3 L-1.5,3 Z"/></g>
+            <g transform="translate(504,157)"><path d="M-4,-3.5 H4 M-1.6,-3.5 V-5 H1.6 V-3.5 M-3,3.5 V-3.5 H3 V3.5 M-1,1 V2.4 M1,1 V2.4"/></g>
+          </g>
+          <!-- 第 3 行 -->
+          <circle cx="222" cy="203" r="7.5" fill="none" stroke="#c3cad4" stroke-width="1.3"/>
+          <rect x="242" y="192" width="4" height="22" rx="2" fill="#f59e0b"/>
+          <text x="256" y="207.5" font-size="12.5" class="m-ink">确认油管侵权问题</text>
+          <circle cx="368" cy="203" r="3.2" fill="#f59e0b"/>
+          <text x="376" y="207" font-size="10" fill="#b45309">紧急不重要</text>
+          <rect x="442" y="193" width="68" height="20" rx="5" fill="#fff1e0"/>
+          <text x="476" y="207" font-size="9.5" fill="#b45309" text-anchor="middle">明天 09:00</text>
+          <!-- 第 4 行 -->
+          <circle cx="222" cy="249" r="7.5" fill="none" stroke="#c3cad4" stroke-width="1.3"/>
+          <rect x="242" y="238" width="4" height="22" rx="2" fill="#22a06b"/>
+          <text x="256" y="253.5" font-size="12.5" class="m-ink">贴 4545</text>
+          <circle cx="326" cy="249" r="3.2" fill="#22a06b"/>
+          <text x="334" y="253" font-size="10" fill="#1a7d53">不重要不紧急</text>
+          <!-- 第 5 行：已完成 -->
+          <circle cx="222" cy="295" r="7.5" fill="#2f6fed"/>
+          <path d="M218,295 l3,3 l5.5,-5.5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="242" y="284" width="4" height="22" rx="2" fill="#c9cfd8"/>
+          <text x="256" y="299.5" font-size="12.5" class="m-ink3">买牛奶</text>
+          <line x1="256" y1="295" x2="296" y2="295" stroke="#9aa3af" stroke-width="1"/>
+          <!-- 添加按钮 -->
+          <rect x="206" y="344" width="308" height="32" rx="8" fill="none" stroke="#c9d1dc" stroke-dasharray="4 3"/>
+          <text x="360" y="364.5" font-size="11.5" fill="#2f6fed" text-anchor="middle">＋ 添加待办</text>
+          <!-- 序号标注 -->
+          <g>
+            <circle cx="180" cy="42" r="10" class="n-badge"/><text x="180" y="46" text-anchor="middle" class="n-text">1</text>
+            <circle cx="542" cy="42" r="10" class="n-badge"/><text x="542" y="46" text-anchor="middle" class="n-text">2</text>
+            <circle cx="180" cy="111" r="10" class="n-badge"/><text x="180" y="115" text-anchor="middle" class="n-text">3</text>
+            <circle cx="542" cy="157" r="10" class="n-badge"/><text x="542" y="161" text-anchor="middle" class="n-text">4</text>
+            <circle cx="180" cy="360" r="10" class="n-badge"/><text x="180" y="364" text-anchor="middle" class="n-text">5</text>
+          </g>
+        </svg>
+        <figcaption>图 1：主界面结构（示意图，实际界面会随窗口宽度与字号自动调整）</figcaption>
+        <ol class="fig-legend">
+          <li><span class="n">1</span><span><b>顶栏时间区</b>：时间 + 上行星期 / 下行日期 + 农历。</span></li>
+          <li><span class="n">2</span><span><b>右侧功能区胶囊</b>：置顶、穿透、贴边、设置（齿轮）、收起；独占一列，始终完整显示。</span></li>
+          <li><span class="n">3</span><span><b>待办行</b>：复选框 → 优先级色条 → 标题 → 优先级 → 截止时间；过长标题渐隐。</span></li>
+          <li><span class="n">4</span><span><b>悬停工具</b>：鼠标移到某行上，行尾淡入「编辑 / 删除」。</span></li>
+          <li><span class="n">5</span><span><b>添加待办</b>：点这里新建一条；完成后沉到底部并加删除线。</span></li>
+        </ol>
+      </figure>
+
+      <h3>顶栏</h3>
+      <ul>
+        <li><b>左侧时间区：</b>大号时间；右边是上下两行——上行是星期（如「周四」），下行是日期（如「12月24日」）；再右边是农历（悬停可看干支）。</li>
+        <li><b>右侧功能区（胶囊）：</b>从左到右是 置顶（图钉）、穿透模式、贴边隐藏、<b>设置（齿轮图标）</b>、收起到托盘。它独占右侧一列，始终完整显示且在最上层，不会被时间文字遮住。</li>
+        <li><b>窗口变窄时自动取舍：</b>先隐藏农历，再隐藏日期两行，始终保留时间。</li>
+      </ul>
+
+      <figure class="fig">
+        <svg viewBox="0 0 720 176" role="img" aria-label="顶栏随宽度变化的三种状态">
+          <!-- 状态 1 -->
+          <text x="20" y="38" class="anno">窗口够宽</text>
+          <rect x="112" y="14" width="588" height="40" rx="10" fill="#ffffff" stroke="#dfe4ec"/>
+          <text x="128" y="41" font-size="18" font-weight="700" class="m-ink">11:36</text>
+          <text x="200" y="28" font-size="9.5" class="m-ink2">周四</text>
+          <text x="200" y="40" font-size="9.5" class="m-ink2">12月24日</text>
+          <text x="258" y="38" font-size="9.5" class="m-ink3">冬月初六</text>
+          <rect x="646" y="23" width="44" height="22" rx="11" fill="#f1f3f6"/>
+          <circle cx="657" cy="34" r="2" fill="#8a94a3"/><circle cx="668" cy="34" r="2" fill="#8a94a3"/><circle cx="679" cy="34" r="2" fill="#8a94a3"/>
+          <!-- 状态 2 -->
+          <text x="20" y="90" class="anno">稍窄</text>
+          <rect x="112" y="66" width="588" height="40" rx="10" fill="#ffffff" stroke="#dfe4ec"/>
+          <text x="128" y="93" font-size="18" font-weight="700" class="m-ink">11:36</text>
+          <text x="200" y="80" font-size="9.5" class="m-ink2">周四</text>
+          <text x="200" y="92" font-size="9.5" class="m-ink2">12月24日</text>
+          <text x="300" y="90" font-size="10.5" fill="var(--accent)">农历先隐藏</text>
+          <rect x="646" y="75" width="44" height="22" rx="11" fill="#f1f3f6"/>
+          <circle cx="657" cy="86" r="2" fill="#8a94a3"/><circle cx="668" cy="86" r="2" fill="#8a94a3"/><circle cx="679" cy="86" r="2" fill="#8a94a3"/>
+          <!-- 状态 3 -->
+          <text x="20" y="142" class="anno">最窄</text>
+          <rect x="280" y="118" width="420" height="40" rx="10" fill="#ffffff" stroke="#dfe4ec"/>
+          <text x="296" y="145" font-size="18" font-weight="700" class="m-ink">11:36</text>
+          <text x="420" y="142" font-size="10.5" fill="var(--accent)">日期两行也收起，只保留时间</text>
+          <rect x="646" y="127" width="44" height="22" rx="11" fill="#f1f3f6"/>
+          <circle cx="657" cy="138" r="2" fill="#8a94a3"/><circle cx="668" cy="138" r="2" fill="#8a94a3"/><circle cx="679" cy="138" r="2" fill="#8a94a3"/>
+        </svg>
+        <figcaption>图 2：窗口变窄时顶栏的取舍顺序——先隐藏农历，再隐藏日期，始终保留时间与右侧胶囊</figcaption>
+      </figure>
+
+      <h3>待办列表</h3>
+      <ul>
+        <li><b>普通布局：</b>每行从左到右是 复选框 → 优先级色条 → 标题（过长渐隐，悬停看全文）→ 优先级标签 → <b>↻ 循环标记</b>（仅循环待办显示，悬停看规则）→ 截止时间；鼠标移到行尾出现「编辑 / 删除」。</li>
+        <li><b>堆叠布局：</b>窗口较窄（约 &lt;340px）或字号调大（&gt;14）时自动切换：标题换行，优先级与截止时间移到标题下方。此时标题最多显示 <b>2 行</b>，超出部分在第 2 行底部渐隐，悬停可看完整标题。</li>
+        <li>点复选框即可标记完成（带删除线）；再点一次可取消完成。已完成的待办先沉到列表底部；<b>完成超过 1 天（24 小时）后自动归档到日志</b>，从列表移除（日志里仍保留完整记录，详见第 9 节）。<b>循环待办</b>勾选表示完成本轮，不会归档，而是立刻滚到下一周期（详见第 3 节「循环提醒」）。</li>
+      </ul>
+
+      <figure class="fig">
+        <svg viewBox="0 0 720 190" role="img" aria-label="单条待办结构示意图">
+          <rect x="30" y="30" width="660" height="58" rx="10" fill="#f7f9fc" stroke="#e2e7ee"/>
+          <circle cx="62" cy="59" r="9" fill="none" stroke="#b9c1cd" stroke-width="1.4"/>
+          <rect x="84" y="44" width="6" height="30" rx="2" fill="#e5484d"/>
+          <text x="104" y="64" font-size="15.5" class="m-ink">提交报销单给财务，记得附上发票</text>
+          <circle cx="462" cy="59" r="3.5" fill="#e5484d"/>
+          <text x="471" y="63" font-size="12" fill="#c0353a">紧急重要</text>
+          <rect x="548" y="47" width="118" height="24" rx="6" fill="#fff1e0"/>
+          <text x="607" y="63" font-size="11.5" fill="#b45309" text-anchor="middle">今天 15:30 截止</text>
+          <!-- 标注引线 -->
+          <path d="M49,90 V104 H90 V90" class="dash"/>
+          <line x1="69" y1="104" x2="69" y2="116" class="dash"/>
+          <line x1="250" y1="90" x2="250" y2="116" class="dash"/>
+          <line x1="466" y1="90" x2="466" y2="116" class="dash"/>
+          <line x1="607" y1="90" x2="607" y2="116" class="dash"/>
+          <!-- 标注文字 -->
+          <text x="69" y="132" text-anchor="middle" class="anno-b">复选框 + 色条</text>
+          <text x="69" y="147" text-anchor="middle" class="anno-s">点一下完成 / 取消</text>
+          <text x="250" y="132" text-anchor="middle" class="anno-b">标题</text>
+          <text x="250" y="147" text-anchor="middle" class="anno-s">过长渐隐，悬停看全文</text>
+          <text x="466" y="132" text-anchor="middle" class="anno-b">优先级标签</text>
+          <text x="466" y="147" text-anchor="middle" class="anno-s">与色条同色</text>
+          <text x="607" y="132" text-anchor="middle" class="anno-b">截止时间</text>
+          <text x="607" y="147" text-anchor="middle" class="anno-s">临近变色，逾期提示</text>
+        </svg>
+        <figcaption>图 3：一条待办的组成——左端复选框和 5px 优先级色条，右侧依次是标题、优先级标签和截止时间</figcaption>
+      </figure>
+
+      <h3>窗口</h3>
+      <ul>
+        <li>可自由拖动、八向缩放，范围 <b>280×220 ～ 920×1400</b>，右下角有缩放角标。</li>
+        <li>点右上角关闭按钮 <b>不是退出</b>，而是收起到托盘继续提醒；要彻底退出请用托盘右键菜单。</li>
+        <li>再次双击 exe 可唤醒已隐藏的窗口。</li>
+      </ul>
+    </section>
+
+    <!-- 3 -->
+    <section class="card" id="todo">
+      <h2><span class="num">3</span>添加与编辑待办</h2>
+      <p class="lead">点底部「＋ 添加待办」打开编辑卡片；鼠标移到某条待办行尾，点铅笔图标即可编辑。</p>
+
+      <figure class="fig">
+        <svg viewBox="0 0 720 286" role="img" aria-label="普通布局与窄窗堆叠布局对比">
+          <text x="24" y="18" class="anno-b">普通布局</text>
+          <!-- 左：普通窗口 -->
+          <rect x="24" y="30" width="316" height="226" rx="12" class="m-window m-shadow"/>
+          <text x="40" y="60" font-size="17" font-weight="700" class="m-ink">11:36</text>
+          <rect x="278" y="39" width="48" height="18" rx="9" fill="#f1f3f6"/>
+          <circle cx="290" cy="48" r="2" fill="#8a94a3"/><circle cx="302" cy="48" r="2" fill="#8a94a3"/><circle cx="314" cy="48" r="2" fill="#8a94a3"/>
+          <line x1="36" y1="74" x2="328" y2="74" class="m-line"/>
+          <!-- 行 1 -->
+          <circle cx="46" cy="96" r="6.5" fill="none" stroke="#c3cad4" stroke-width="1.3"/>
+          <rect x="58" y="86" width="4" height="20" rx="2" fill="#e5484d"/>
+          <text x="70" y="100" font-size="11.5" class="m-ink">提交报销单给财务</text>
+          <rect x="262" y="86" width="64" height="18" rx="5" fill="#fff1e0"/>
+          <text x="294" y="98.5" font-size="8.5" fill="#b45309" text-anchor="middle">今天 15:30</text>
+          <!-- 行 2 -->
+          <circle cx="46" cy="140" r="6.5" fill="none" stroke="#c3cad4" stroke-width="1.3"/>
+          <rect x="58" y="130" width="4" height="20" rx="2" fill="#3b82f6"/>
+          <text x="70" y="144" font-size="11.5" class="m-ink">部门 AI 沟通讨论会</text>
+          <rect x="262" y="130" width="64" height="18" rx="5" fill="#fff7ec"/>
+          <text x="294" y="142.5" font-size="8.5" fill="#b45309" text-anchor="middle">明天 09:00</text>
+          <!-- 行 3 -->
+          <circle cx="46" cy="184" r="6.5" fill="none" stroke="#c3cad4" stroke-width="1.3"/>
+          <rect x="58" y="174" width="4" height="20" rx="2" fill="#f59e0b"/>
+          <text x="70" y="188" font-size="11.5" class="m-ink">确认油管侵权问题</text>
+          <rect x="40" y="214" width="284" height="26" rx="7" fill="none" stroke="#c9d1dc" stroke-dasharray="4 3"/>
+          <text x="182" y="231" font-size="10.5" fill="#2f6fed" text-anchor="middle">＋ 添加待办</text>
+          <!-- 中间箭头 -->
+          <line x1="352" y1="140" x2="406" y2="140" stroke="#8a94a3" stroke-width="1.4" marker-end="url(#arrG)"/>
+          <text x="380" y="122" text-anchor="middle" class="anno-s">窗口变窄</text>
+          <text x="380" y="158" text-anchor="middle" class="anno-s">或字号 &gt; 14</text>
+          <!-- 右：窄窗堆叠 -->
+          <rect x="418" y="30" width="186" height="226" rx="12" class="m-window m-shadow"/>
+          <text x="434" y="60" font-size="16" font-weight="700" class="m-ink">11:36</text>
+          <rect x="568" y="42" width="24" height="16" rx="8" fill="#f1f3f6"/>
+          <line x1="428" y1="74" x2="598" y2="74" class="m-line"/>
+          <circle cx="444" cy="102" r="7" fill="none" stroke="#c3cad4" stroke-width="1.3"/>
+          <rect x="458" y="86" width="4" height="46" rx="2" fill="#3b82f6"/>
+          <text x="470" y="100" font-size="11" class="m-ink">部门 AI 沟通讨论</text>
+          <text x="470" y="116" font-size="11" fill="url(#fadeG)">会：讨论落地分工</text>
+          <circle cx="473" cy="140" r="2.8" fill="#3b82f6"/>
+          <text x="480" y="143.5" font-size="9.5" fill="#5b6472">重要不紧急<tspan fill="#b45309"> · 今天 15:30</tspan></text>
+          <line x1="598" y1="116" x2="612" y2="116" class="dash"/>
+          <text x="616" y="112" class="anno">最多 2 行</text>
+          <text x="616" y="127" class="anno">超出渐隐</text>
+        </svg>
+        <figcaption>图 4：布局对比——窗口较窄或字号 &gt;14 时自动变为堆叠布局；标题最多 2 行、第 2 行超出部分渐隐，悬停可看全文</figcaption>
+      </figure>
+
+      <h3>可以填的内容</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th style="width:120px">项目</th><th>说明</th></tr>
+          <tr><td><b>标题</b></td><td>最多 100 字。尽量把「做什么」写清楚，它是列表和日志里唯一的内容摘要。</td></tr>
+          <tr><td><b>优先级</b></td><td>四选一，默认「不重要不紧急」。详见第 5 节。</td></tr>
+          <tr><td><b>截止时间</b></td><td>点「截止时间」那一行（或行尾的日历图标）打开日历弹窗，选择日期和时间；弹窗下半部分还能设置<b>重复</b>（不重复 / 每天 / 每周 / 每月），详见下方「循环提醒」。不设置也能保存，但<b>不会提醒</b>，日志里截止时间显示「未设置（不会提醒）」。</td></tr>
+          <tr><td><b>快捷填入</b></td><td>在截止时间值之后（面板中部靠后），是一组<b>两段式快捷按钮</b>：<br>① 主按钮「5 分钟后」——<b>点一下就把截止时间设为 5 分钟后</b>（默认项，不用展开列表）；<br>② 右侧小箭头「▾」——展开更多预设：「5 分钟后 / 10 分钟后 / 30 分钟后 / 1 小时后 / 今天 18:00 / 明早 9:00」，点一项即填入。<br>「快捷填入」四个字是这组按钮的文字说明（与「截止时间」同字号、同颜色），面板宽度不足（&lt;378px）时自动隐藏该文字，按钮仍在截止时间右侧。点「×」可清除截止时间和重复设置。</td></tr>
+          <tr><td><b>重复</b></td><td>在日历弹窗里的「重复」区选择：不重复 / 每天 / 每周 / 每月。设为循环后列表里该条带 <b>↻</b> 标记，详见下方「循环提醒」。</td></tr>
+        </table>
+      </div>
+
+      <h3>循环提醒（每天 / 每周 / 每月）</h3>
+      <p>在日历弹窗下半部分的「重复」区设置。设为循环后，这条待办会按周期自动推进，不用每次手动改截止时间；列表里标题后的 <b>↻</b> 标记表示它是循环待办（悬停可看规则和已完成次数）。</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th style="width:110px">重复方式</th><th>说明</th></tr>
+          <tr><td><b>不重复</b></td><td>默认，就是普通的单次待办。</td></tr>
+          <tr><td><b>每天</b></td><td>每天按上方选择的时间重复；完成后自动滚到下一周期。</td></tr>
+          <tr><td><b>每周</b></td><td>先选星期（一～日，可多选，至少保留一天；点选日期时星期会自动跟着联动），再选周末处理方式：
+            <ul>
+              <li><b>不跳过：</b>选到周几就是周几；</li>
+              <li><b>跳过周末：</b>本轮落在周六 / 周日时顺延到下一个工作日（周六、周日 → 下周一）；</li>
+              <li><b>大小周：</b>大周 = 双休（周六、周日都休），小周 = 单休（只休周日，周六照常上班）；落在休息日的周期顺延到下一个工作日。每 7 天交替一周，以<b>起始周</b>（首次启用循环时截止时间所在的那一周）为基准，用下面的「本周 大周 / 小周」指定起始周是大周还是小周（默认大周）。</li>
+            </ul>
+          </td></tr>
+          <tr><td><b>每月</b></td><td>每月按所选日期重复（点选日期时自动联动）；遇到当月没有这一天时<b>顺延到当月最后一天</b>——如每月 31 号：2 月变 28/29 号、4 月变 30 号，3 月仍是 31 号，不会跳过整月。</td></tr>
+        </table>
+      </div>
+      <ul>
+        <li>弹窗里的改动只是草稿：点「确定」才写回编辑卡片，再点「保存」才真正生效；点「取消」或关闭弹窗不改原有设置。</li>
+        <li>想把循环改回单次：在「重复」区选回「不重复」再保存即可。</li>
+        <li>循环待办在日志里的规则写法：<code>每天 09:00</code>、<code>每周 一、三 09:00（跳过周末）</code>、<code>每周 五 09:00（大小周）</code>、<code>每月 25 号 09:00</code>。</li>
+      </ul>
+
+      <h3>保存后会发生什么</h3>
+      <ul>
+        <li>点「保存」立即生效并写入本地数据文件，同时记入当月日志，自动分配编号（如 <code>20261224-01</code>）。</li>
+        <li><b>修改截止时间</b>会重新计算提醒：之前提醒过的级别作废，按新时间重新走「1 小时 / 30 分钟 / 5 分钟 / 逾期」四级；日志的「过程改期」也会记下这次改动。</li>
+        <li><b>修改标题</b>不会改变日志编号，日志内容列显示最新标题。</li>
+        <li><b>完成与自动归档：</b>勾选完成后先沉到列表底部；完成超过 <b>1 天（24 小时）</b>后自动归档到日志，从列表移除，日志里仍保留完整一行。前 3 次归档会弹气泡提示，之后静默处理（详见第 9 节）。</li>
+        <li><b>删除待办</b>后行从列表消失，但日志里该行保留，完成时间列标注「已删除（时间）」。删除后底部会出现短暂提示，可在提示消失前点「撤销」恢复。</li>
+      </ul>
+    </section>
+
+    <!-- 4 -->
+    <section class="card" id="remind">
+      <h2><span class="num">4</span>截止提醒与确认</h2>
+      <p class="lead">只要设了截止时间，就会自动提醒，不需要额外打开开关。</p>
+
+      <figure class="fig">
+        <svg viewBox="0 0 720 302" role="img" aria-label="截止提醒时间线与确认后的界面状态">
+          <!-- 时间轴 -->
+          <line x1="50" y1="64" x2="672" y2="64" stroke="#d5dbe5" stroke-width="2"/>
+          <circle cx="70" cy="64" r="7" fill="#ffffff" stroke="#8a94a3" stroke-width="2"/>
+          <text x="70" y="44" text-anchor="middle" font-size="11.5" fill="#5b6472">设置截止</text>
+          <text x="70" y="88" text-anchor="middle" font-size="10" fill="#8a94a3">15:00 到期</text>
+          <circle cx="215" cy="64" r="6.5" fill="#2f6fed"/>
+          <text x="215" y="44" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1b1f24">提前 1 小时</text>
+          <text x="215" y="88" text-anchor="middle" font-size="10" fill="#8a94a3">14:00</text>
+          <circle cx="355" cy="64" r="6.5" fill="#2f6fed"/>
+          <text x="355" y="44" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1b1f24">提前 30 分钟</text>
+          <text x="355" y="88" text-anchor="middle" font-size="10" fill="#8a94a3">14:30</text>
+          <circle cx="490" cy="64" r="6.5" fill="#2f6fed"/>
+          <text x="490" y="44" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1b1f24">提前 5 分钟</text>
+          <text x="490" y="88" text-anchor="middle" font-size="10" fill="#8a94a3">14:55</text>
+          <circle cx="625" cy="64" r="11" fill="none" stroke="#f3b5b5" stroke-width="2"/>
+          <circle cx="625" cy="64" r="6.5" fill="#e5484d"/>
+          <text x="625" y="44" text-anchor="middle" font-size="11.5" font-weight="600" fill="#e5484d">逾期</text>
+          <text x="625" y="88" text-anchor="middle" font-size="10" fill="#8a94a3">15:00 之后</text>
+          <!-- 提醒条 -->
+          <rect x="70" y="110" width="580" height="46" rx="12" fill="#fff8ec" stroke="#f1ddbb"/>
+          <text x="90" y="138" font-size="11.5" fill="#7a4a08">还有 30 分钟截止：提交报销单给财务</text>
+          <rect x="556" y="120" width="80" height="26" rx="13" fill="#2f6fed"/>
+          <text x="596" y="137" font-size="10.5" fill="#ffffff" text-anchor="middle">我知道了</text>
+          <text x="360" y="176" text-anchor="middle" class="anno">提醒条会一直停留，直到你点「我知道了」</text>
+          <!-- 状态一：已确认未逾期 -->
+          <rect x="70" y="190" width="278" height="88" rx="10" fill="#ffffff" stroke="#e5484d" stroke-width="1.5"/>
+          <circle cx="94" cy="222" r="6.5" fill="none" stroke="#c3cad4" stroke-width="1.3"/>
+          <rect x="108" y="210" width="4" height="26" rx="2" fill="#e5484d"/>
+          <text x="120" y="226" font-size="11.5" fill="#1b1f24">提交报销单给财务</text>
+          <line x1="310" y1="204" x2="310" y2="232" stroke="#e5484d" stroke-width="1.6"/>
+          <path d="M310,205 L328,210 L310,216 Z" fill="#e5484d"/>
+          <text x="88" y="262" font-size="10.5" fill="#5b6472">红框 + 红旗：已确认提醒，剩余时间变灰</text>
+          <!-- 状态二：已逾期 -->
+          <rect x="372" y="190" width="278" height="88" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+          <circle cx="396" cy="222" r="6.5" fill="none" stroke="#c3cad4" stroke-width="1.3"/>
+          <rect x="410" y="210" width="4" height="26" rx="2" fill="#9aa3af"/>
+          <text x="422" y="226" font-size="11.5" fill="#1b1f24">部门 AI 沟通讨论会</text>
+          <line x1="610" y1="204" x2="610" y2="232" stroke="#8a94a3" stroke-width="1.6"/>
+          <path d="M610,205 L628,210 L610,216 Z" fill="#8a94a3"/>
+          <text x="390" y="262" font-size="10.5" fill="#5b6472">灰框 + 灰旗：提醒过但仍逾期未完成</text>
+        </svg>
+        <figcaption>图 5：提醒的四个节点与「我知道了」确认后的两种界面状态</figcaption>
+      </figure>
+
+      <h3>四个提醒节点</h3>
+      <div class="grid3">
+        <div class="tile"><h4>提前 1 小时</h4><p>还有 1 小时到期，第一档轻提醒。</p></div>
+        <div class="tile"><h4>提前 30 分钟</h4><p>时间过半，提醒条更醒目。</p></div>
+        <div class="tile"><h4>提前 5 分钟</h4><p>最后冲刺，提醒条分档加强。</p></div>
+      </div>
+      <div class="tile" style="margin-top:12px"><h4>逾期</h4><p>到点仍未完成，提醒条继续保持；逾期的待办在列表里显示逾期状态。</p></div>
+
+      <h3>提醒条与「我知道了」</h3>
+      <ul>
+        <li>提醒出现后会<b>一直停留</b>，直到你点右侧的「我知道了」。</li>
+        <li>确认后提醒条消失，剩余时间改为灰色显示；同时该行加一圈细框并显示小旗标：
+          <ul>
+            <li>未逾期：<b>红色细框 + 红旗</b>，表示已确认提醒；</li>
+            <li>已逾期：<b>灰色细框 + 灰旗</b>，表示提醒过但已逾期。</li>
+          </ul>
+        </li>
+        <li>把待办勾选完成或删除后，细框与旗标自动隐藏；若之后到达下一档提醒，会再次提示。</li>
+        <li>在<b>穿透模式</b>下，截止提醒只发 Windows 系统通知，不弹应用内提醒条、不闪烁；退出穿透模式后，未确认的提醒仍按原方式显示。</li>
+        <li>日志中的「提醒是否确认」只统计你点过「我知道了」的级别数量，例如「是（3/3 级）」「部分（2/4 级）」「否」。</li>
+      </ul>
+
+      <h3>循环待办的逾期与完成</h3>
+      <ul>
+        <li><b>到期自动滚到下一周期：</b>循环待办到达截止时间仍未完成时，先照常发一次「逾期」提醒，然后自动把截止时间推进到下一周期（按循环规则计算），并记 <b>1 次逾期</b>。例如每天 09:00 的待办，12-25 09:00 没完成，会记 1 次逾期并滚到 12-26 09:00。</li>
+        <li><b>列表里的逾期文案：</b>
+          <ul>
+            <li>第 1 次逾期：照旧显示「已逾期 X 小时」（本次逾期从刚错过的那个截止时间算起）；</li>
+            <li>第 2 次起：显示「已逾期 N 次，本次逾期 X 小时」，N 为<b>连续</b>逾期次数。</li>
+          </ul>
+        </li>
+        <li><b>程序关掉期间漏掉的周期：</b>下次启动或下次检查提醒时，会把已经错过的周期逐次补记，每错过一个周期记 1 次逾期。</li>
+        <li><b>勾选完成 = 完成本轮：</b>循环待办不会像普通待办那样沉底归档。勾选后立刻滚到下一周期、重新开始四级提醒，并弹出「已完成本轮」气泡（副文案是下次截止时间）；如果当前正处于逾期状态，勾选只会结清逾期（连续次数清零，累计次数保留），不会再额外多推一个周期。</li>
+        <li><b>修改截止时间或循环规则：</b>会把本轮提醒清零，按新时间重新走四级提醒；如果当前有未结清的逾期，修改截止时间会同时结清这次逾期（累计次数保留在日志里）。</li>
+        <li><b>贴边窄条：</b>连续逾期 1 次显示「已逾期 X」，2 次起显示「已逾期 N 次」，并保持逾期配色与徽标。</li>
+      </ul>
+    </section>
+
+    <!-- 5 -->
+    <section class="card" id="prio">
+      <h2><span class="num">5</span>四档优先级</h2>
+      <p class="lead">点击行首色条或编辑卡片里的优先级选项即可切换；鼠标停在该条的优先级标签上也能快速循环切换。</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>优先级</th><th>颜色</th><th>建议用法</th></tr>
+          <tr><td><span class="prio p1"></span>紧急重要</td><td>红</td><td>马上要做、且不做会出问题的事，例如当天要交的材料。</td></tr>
+          <tr><td><span class="prio p2"></span>重要不紧急</td><td>蓝</td><td>值得排期推进的事，例如沟通、方案、确认方向；提前安排最省心。</td></tr>
+          <tr><td><span class="prio p3"></span>紧急不重要</td><td>橙</td><td>催得急但价值有限的事，尽快处理掉或转交。</td></tr>
+          <tr><td><span class="prio p4"></span>不重要不紧急</td><td>绿</td><td>随手记下的杂事、备忘，有空再做。</td></tr>
+        </table>
+      </div>
+      <p>列表按「未完成在前、优先级、截止时间」排序；贴边窄条优先轮播临近截止（1 小时内）或已逾期的待办（按截止时间从紧到松），没有紧迫项时才按普通顺序轮播——所以最要紧的事会最先出现在窄条上，并带高亮。</p>
+    </section>
+
+    <!-- 6 -->
+    <section class="card" id="pass">
+      <h2><span class="num">6</span>穿透模式（纯文字透明阅读）</h2>
+      <p class="lead">把窗口变成「只有字、没有底」的桌面文字，适合贴在壁纸上当清单看，不挡下层窗口的点击。</p>
+
+      <figure class="fig">
+        <svg viewBox="0 0 720 304" role="img" aria-label="普通模式与穿透模式的点击行为对比">
+          <text x="40" y="22" class="anno-b">普通模式</text>
+          <text x="400" y="22" class="anno-b">穿透模式（纯文字透明阅读）</text>
+          <!-- 左：下层窗口 -->
+          <rect x="40" y="92" width="280" height="160" rx="10" fill="#e9edf4" stroke="#d5dbe5"/>
+          <text x="56" y="114" font-size="10.5" fill="#7b8494">下层窗口（如浏览器）</text>
+          <rect x="190" y="190" width="104" height="32" rx="8" fill="#2f6fed"/>
+          <text x="242" y="210.5" font-size="11.5" fill="#ffffff" text-anchor="middle">下层按钮</text>
+          <!-- 左：不透明备忘录窗口 -->
+          <rect x="56" y="38" width="248" height="130" rx="12" class="m-window m-shadow"/>
+          <text x="72" y="62" font-size="12.5" font-weight="700" class="m-ink">11:36</text>
+          <text x="72" y="86" font-size="11" class="m-ink">提交报销单给财务</text>
+          <text x="72" y="105" font-size="11" class="m-ink">部门 AI 沟通讨论会</text>
+          <text x="72" y="124" font-size="11" class="m-ink">确认油管侵权问题</text>
+          <text x="72" y="143" font-size="11" class="m-ink">贴 4545</text>
+          <g transform="translate(250,146) scale(0.9)">
+            <path d="M0,0 L0,15 L3.8,11.2 L6.4,17 L9.2,15.8 L6.6,10.2 L11.2,10.2 Z" fill="#1b1f24" stroke="#ffffff" stroke-width="1"/>
+          </g>
+          <text x="180" y="276" text-anchor="middle" class="anno">点空白处被整个窗口挡住，碰不到下层按钮</text>
+          <!-- 右：下层窗口 -->
+          <rect x="400" y="92" width="280" height="160" rx="10" fill="#e9edf4" stroke="#d5dbe5"/>
+          <text x="416" y="240" font-size="10.5" fill="#7b8494">下层窗口（如浏览器）</text>
+          <rect x="550" y="190" width="104" height="32" rx="8" fill="#2f6fed"/>
+          <text x="602" y="210.5" font-size="11.5" fill="#ffffff" text-anchor="middle">下层按钮</text>
+          <!-- 右：只有文字 -->
+          <text x="424" y="62" font-size="12.5" font-weight="700" class="m-ink">11:36</text>
+          <text x="424" y="86" font-size="11" class="m-ink">提交报销单给财务</text>
+          <text x="424" y="105" font-size="11" class="m-ink">部门 AI 沟通讨论会</text>
+          <text x="424" y="124" font-size="11" class="m-ink">确认油管侵权问题</text>
+          <text x="424" y="143" font-size="11" class="m-ink">贴 4545</text>
+          <rect x="602" y="38" width="62" height="22" rx="11" fill="#2f6fed" opacity="0.18"/>
+          <g transform="translate(633,49)" fill="none" stroke="#2f6fed" stroke-width="1.2">
+            <path d="M-5,0 Q0,-4.5 5,0 Q0,4.5 -5,0 Z"/><circle r="1.5" fill="#2f6fed" stroke="none"/>
+          </g>
+          <g transform="translate(538,146) scale(0.9)">
+            <path d="M0,0 L0,15 L3.8,11.2 L6.4,17 L9.2,15.8 L6.6,10.2 L11.2,10.2 Z" fill="#1b1f24" stroke="#ffffff" stroke-width="1"/>
+          </g>
+          <path d="M552,162 C 570,196 582,200 596,202" fill="none" stroke="#2f6fed" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+          <text x="540" y="272" text-anchor="middle" class="anno">点空白 → 穿透到下层，可以点到下层按钮</text>
+          <text x="540" y="288" text-anchor="middle" class="anno">点文字 → 停在本窗口，不触发任何操作</text>
+        </svg>
+        <figcaption>图 6：普通模式整块挡住下层；穿透模式只保留文字，空白处点透、文字处拦住点击但不触发操作</figcaption>
+      </figure>
+
+      <h3>开启与退出</h3>
+      <ul>
+        <li><b>开启：</b>点顶栏的穿透图标，或按 <span class="kbd">Ctrl</span> + <span class="kbd">Alt</span> + <span class="kbd">M</span>。</li>
+        <li><b>退出：</b>点右上角功能区里的穿透按钮（会保留一块淡色胶囊底板，不穿透、可点）；或托盘右键「退出穿透模式」；或再按一次 <span class="kbd">Ctrl</span> + <span class="kbd">Alt</span> + <span class="kbd">M</span>。</li>
+        <li>前 3 次开启会弹「穿透模式说明」小窗，可勾选「不再提示」；之后只弹一条约 4.5 秒的简短提示。退出时会先清掉这些提示，再显示「已退出穿透模式」。</li>
+      </ul>
+
+      <h3>穿透模式下的规则</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th style="width:150px">行为</th><th>说明</th></tr>
+          <tr><td>外观</td><td>背景全透明，只保留文字；不加描边光晕、无面板底色；长标题自动换行完整显示。</td></tr>
+          <tr><td>空白处点击</td><td>直接穿透到下层窗口，不挡住别的程序。</td></tr>
+          <tr><td>点到文字 / 色条 / 复选框</td><td>停在本窗口，<b>不触发任何操作</b>（纯阅读），也不会穿透到下层。</td></tr>
+          <tr><td>鼠标悬停</td><td>不整行变色、不弹编辑/删除；滚轮停在文字上仍可滚动列表。</td></tr>
+          <tr><td>底部按钮</td><td>「添加待办」隐藏，顶栏分隔线去掉。</td></tr>
+          <tr><td>移动窗口</td><td>按住右上角功能区胶囊（空白处或图标上都可以）拖动超过一小段距离即可移动；原地松开仍算点击图标。空白边缘不提供拖动/缩放，需退出后调整。</td></tr>
+          <tr><td>不透明度</td><td>不起作用，背景恒为全透明。</td></tr>
+          <tr><td>提醒</td><td>只发 Windows 系统通知，不弹应用内提醒条。</td></tr>
+        </table>
+      </div>
+      <div class="callout">
+        <b>看不见字怎么办？</b>穿透文字默认<b>黑色</b>，适合浅色壁纸。如果壁纸本身较深，进入 设置 → 「穿透字色」选「白字」。这个设置独立于浅色/深色主题。
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="card" id="dock">
+      <h2><span class="num">7</span>贴边隐藏（边缘窄条）</h2>
+      <p class="lead">不占桌面空间：收起后只在屏幕边缘留一条 32px 的窄条，时间、最要紧的待办和截止时间仍然看得见。</p>
+
+      <figure class="fig">
+        <svg viewBox="0 0 720 316" role="img" aria-label="贴左右竖排窄条与贴顶横排窄条示意">
+          <!-- 左：贴边竖排 -->
+          <rect x="20" y="30" width="300" height="232" rx="12" fill="#e8ecf3" stroke="#d5dbe5"/>
+          <text x="36" y="52" font-size="10.5" fill="#9aa3af">桌面</text>
+          <rect x="38" y="70" width="150" height="96" rx="8" fill="#ffffff" stroke="#dfe4ec"/>
+          <rect x="50" y="84" width="70" height="6" rx="3" fill="#e4e7ec"/>
+          <rect x="50" y="98" width="110" height="5" rx="2" fill="#eef0f4"/>
+          <rect x="50" y="110" width="90" height="5" rx="2" fill="#eef0f4"/>
+          <rect x="50" y="122" width="100" height="5" rx="2" fill="#eef0f4"/>
+          <rect x="286" y="46" width="34" height="198" rx="7" fill="#fdf1e3" stroke="#c2410c" stroke-width="1.3"/>
+          <text x="303" y="68" text-anchor="middle" font-size="11" font-weight="700" class="m-ink">11</text>
+          <text x="303" y="81" text-anchor="middle" font-size="11" font-weight="700" class="m-ink">36</text>
+          <line x1="293" y1="90" x2="313" y2="90" class="m-line"/>
+          <rect x="293" y="93" width="20" height="11" rx="3" fill="#c2410c"/>
+          <text x="303" y="101.3" text-anchor="middle" font-size="6.8" font-weight="700" fill="#ffffff">提醒</text>
+          <text x="303" y="114" text-anchor="middle" font-size="9.3" font-weight="600" class="m-ink">提交报</text>
+          <text x="303" y="126" text-anchor="middle" font-size="9.3" font-weight="600" class="m-ink">销单给</text>
+          <text x="303" y="138" text-anchor="middle" font-size="9.3" font-weight="600" class="m-ink">财务</text>
+          <text x="303" y="161" text-anchor="middle" font-size="8.6" font-weight="600" fill="#c2410c">今天</text>
+          <text x="303" y="172" text-anchor="middle" font-size="8.2" font-weight="600" fill="#c2410c">15:30</text>
+          <text x="303" y="232" text-anchor="middle" font-size="9" class="m-ink3">1/3</text>
+          <text x="170" y="286" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">贴左 / 贴右：32px 宽竖排</text>
+          <text x="170" y="303" text-anchor="middle" class="anno-s">临近截止时整条变色，出现「提醒 / 逾期」徽标</text>
+          <!-- 右：贴顶横排 -->
+          <rect x="370" y="30" width="330" height="232" rx="12" fill="#e8ecf3" stroke="#d5dbe5"/>
+          <rect x="386" y="44" width="298" height="36" rx="7" fill="#fdf1e3" stroke="#c2410c" stroke-width="1.3"/>
+          <text x="398" y="66" font-size="12.5" font-weight="700" class="m-ink">11:36</text>
+          <line x1="446" y1="50" x2="446" y2="74" stroke="#e7c3a4"/>
+          <rect x="456" y="55" width="20" height="13" rx="3" fill="#c2410c"/>
+          <text x="466" y="64.5" text-anchor="middle" font-size="7.4" font-weight="700" fill="#ffffff">提醒</text>
+          <text x="482" y="66" font-size="11" font-weight="600" class="m-ink">提交报销单给财务</text>
+          <text x="574" y="66" font-size="10" font-weight="600" fill="#c2410c">今天 15:30</text>
+          <text x="648" y="66" font-size="10" class="m-ink3">1/3</text>
+          <text x="386" y="102" font-size="10.5" fill="#9aa3af">桌面</text>
+          <rect x="386" y="112" width="150" height="90" rx="8" fill="#ffffff" stroke="#dfe4ec"/>
+          <rect x="398" y="126" width="70" height="6" rx="3" fill="#e4e7ec"/>
+          <rect x="398" y="140" width="110" height="5" rx="2" fill="#eef0f4"/>
+          <rect x="398" y="152" width="90" height="5" rx="2" fill="#eef0f4"/>
+          <text x="535" y="286" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">贴顶：32px 高横排</text>
+          <text x="535" y="303" text-anchor="middle" class="anno-s">时间 ｜ 徽标 ｜ 标题 ｜ 截止 ｜ 进度</text>
+        </svg>
+        <figcaption>图 7：贴边收起后的窄条——贴左 / 贴右为竖排，贴顶为横排；图中是「临近截止」的高亮状态：整条底色与描边变色、截止时间加粗变色、出现「提醒 / 逾期」徽标；平时为米白底、橙色截止时间，末尾是进度（第 1 条 / 共 3 条）</figcaption>
+      </figure>
+
+      <h3>收起的两种方式</h3>
+      <ul>
+        <li><b>手动：</b>点顶栏的「贴边隐藏」图标，窗口收到离它最近的屏幕左 / 右 / 上边缘。</li>
+        <li><b>自动（默认）：</b>除了按钮，把窗口拖到屏幕左 / 右 / 上边缘附近松手，也会自动收起；同时靠近两条边时按更近的那条边收起。设置 → 「贴边隐藏」选「手动」可关闭这种拖边自动收起。</li>
+      </ul>
+
+      <h3>窄条的两种形态</h3>
+      <div class="grid2">
+        <div class="tile"><h4>贴左 / 贴右：竖排</h4><p>32px 宽、沿用窗口高度。时间在上，临近提醒时时间下方出现「提醒 / 逾期」徽标，内容居中，截止时间与进度在下。</p></div>
+        <div class="tile"><h4>贴顶：横排</h4><p>32px 高、沿用窗口宽度。从左到右：时间 ｜ 分隔线 ｜ 徽标（仅临近提醒 / 逾期时出现）｜ 标题 ｜ 截止时间 ｜ 进度。</p></div>
+      </div>
+
+      <h3>窄条上能看到什么</h3>
+      <ul>
+        <li><b>当前时间</b>，与右侧内容之间留了更大间距，一眼能分清前后两部分。</li>
+        <li><b>未完成待办轮播：</b>多条时每 4 秒自动切换一条。平时按优先级、截止时间排序循环；<b>只要存在临近截止（1 小时内）或已逾期的待办，就只在这些紧迫待办之间轮播</b>（按截止时间从紧到松）。进度显示「1/3」；只有一条显示「1项」；全部完成显示「全部完成」；没有待办显示「暂无待办」。</li>
+        <li><b>截止时间：</b>平时为橙色；今天 / 明天到期的显示「今天 15:30 截止」「明天 09:00 截止」，更远的显示「12-24 15:30 截止」，已超时的显示「已逾期 25 分钟」；没设截止时间则不显示。</li>
+        <li><b>临近提醒高亮：</b>当轮播到的待办距截止不足 60 分钟或已逾期，窄条自动换成警示样式——整条底色与边框变色、截止文字加粗，并在时间下方出现「提醒」或「逾期」小徽标。颜色按紧迫程度递进：<b>1 小时内琥珀色 → 30 分钟内橙色 → 5 分钟内红色 → 逾期深红（徽标显示「逾期」）</b>。颜色随剩余时间自动变化，不需要重新收起。</li>
+        <li><b>提醒触发时会闪烁：</b>贴边收起状态下到了提醒点（提前 1 小时 / 30 分钟 / 5 分钟 / 逾期），窄条会立刻切到触发提醒的那一条并闪烁（节奏与列表行的脉冲一致，最紧急的 5 分钟档闪得更快更多次）。把鼠标滑上去展开窗口，仍能看到带「我知道了」的提醒条并确认。</li>
+      </ul>
+
+      <h3>滑出与恢复</h3>
+      <ul>
+        <li>鼠标滑到窄条上，窗口立即从边缘滑出；鼠标移开约 <b>0.8 秒</b>后自动收回。</li>
+        <li>从边缘滑出的窗口，用鼠标把它从屏幕边缘拖离后，就恢复为普通窗口，不再自动收回。</li>
+        <li>从托盘显示或再次双击 exe 唤醒时，会恢复完整窗口，不会停在窄条。</li>
+        <li>收起状态不会覆盖原来的窗口位置和大小，重启后仍在展开时的位置。</li>
+        <li>目前不支持贴到底部边缘。</li>
+      </ul>
+    </section>
+
+    <!-- 8 -->
+    <section class="card" id="settings">
+      <h2><span class="num">8</span>设置项说明</h2>
+      <p class="lead">点顶栏的<b>齿轮图标</b>打开设置面板。面板里只保留开关，不再放长段文字说明——详细用法看这份手册就够了；面板底部有「查看日志」入口，最下方显示版本号，例如「桌面备忘录 轻量版 · v2.1.11」。</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th style="width:130px">设置项</th><th>作用与建议</th></tr>
+          <tr><td><b>不透明度</b></td><td>35% – 100%。越不透明越醒目；调低后可隐约看到后面的内容。穿透模式下不起作用。</td></tr>
+          <tr><td><b>字号</b></td><td>11 – 18，默认 13，拖动实时生效并保存；同步调整顶栏时间/日期/星期/农历和待办标题、优先级、截止文字。字号 &gt;14 会自动启用堆叠布局。</td></tr>
+          <tr><td><b>主题</b></td><td>浅色 / 深色，立即切换整套配色。</td></tr>
+          <tr><td><b>农历</b></td><td>关闭 / 开启。关闭后顶栏只显示「时间 ｜ 星期 / 日期」，农历和它前面的分隔线一起收起。</td></tr>
+          <tr><td><b>穿透模式</b></td><td>在设置里也能切换；与顶栏按钮、快捷键完全等价。</td></tr>
+          <tr><td><b>穿透字色</b></td><td>黑字 / 白字，默认黑字。只影响穿透模式下的文字颜色，按壁纸深浅选择。</td></tr>
+          <tr><td><b>开机启动</b></td><td>登录 Windows 后自动运行并常驻托盘。</td></tr>
+          <tr><td><b>贴边隐藏</b></td><td>手动 / 自动。自动 = 拖到左/右/上边缘松手也收起；手动 = 只有点顶栏按钮才收起。</td></tr>
+          <tr><td><b>查看日志</b></td><td>面板底部的整行按钮。点击打开日志文件夹；当月文档存在时会在资源管理器中直接选中它。日志位置见第 9 节。</td></tr>
+        </table>
+      </div>
+      <p style="font-size:13px;color:var(--ink3)">所有设置改完即时保存，不需要点「确定」；面板最底部一行小字是手册提示，下面就是版本号。</p>
+
+      <figure class="fig">
+        <svg viewBox="0 0 720 400" role="img" aria-label="设置面板与托盘菜单里的查看日志入口示意">
+          <!-- 左：设置面板 -->
+          <rect x="24" y="34" width="318" height="332" rx="14" class="m-window m-shadow"/>
+          <text x="40" y="66" font-size="20" font-weight="700" class="m-ink">11:36</text>
+          <text x="100" y="54" font-size="9" class="m-ink2">周四</text>
+          <text x="100" y="65" font-size="9" class="m-ink2">12月24日</text>
+          <!-- 胶囊：最后一个高亮齿轮 -->
+          <rect x="234" y="40" width="96" height="26" rx="13" fill="#f1f3f6"/>
+          <circle cx="248" cy="53" r="2.3" fill="#8a94a3"/><circle cx="266" cy="53" r="2.3" fill="#8a94a3"/><circle cx="284" cy="53" r="2.3" fill="#8a94a3"/>
+          <circle cx="304" cy="53" r="10" fill="#dce8ff"/>
+          <g stroke="#2f6fed" stroke-width="1.4" fill="none" stroke-linecap="round">
+            <circle cx="304" cy="53" r="3.2"/><circle cx="304" cy="53" r="1" fill="#2f6fed" stroke="none"/>
+            <path d="M304,46.6 V48 M304,58 V59.4 M297.6,53 H299 M309,53 H310.4 M299.5,48.5 L300.5,49.5 M307.5,56.5 L308.5,57.5 M308.5,48.5 L307.5,49.5 M300.5,56.5 L299.5,57.5"/>
+          </g>
+          <circle cx="324" cy="53" r="2.3" fill="#8a94a3"/>
+          <line x1="36" y1="80" x2="330" y2="80" class="m-line"/>
+          <!-- 设置面板 -->
+          <rect x="138" y="90" width="190" height="262" rx="12" fill="#ffffff" stroke="#dfe4ec" filter="url(#wsh)"/>
+          <text x="152" y="109" font-size="10.5" font-weight="600" class="m-ink">设置</text>
+          <!-- 简化开关行 -->
+          <g>
+            <text x="152" y="130" font-size="9" class="m-ink2">不透明度</text>
+            <rect x="204" y="126" width="84" height="4" rx="2" fill="#e6eaf0"/><rect x="204" y="126" width="64" height="4" rx="2" fill="#4f6ef7"/><circle cx="268" cy="128" r="5" fill="#fff" stroke="#4f6ef7" stroke-width="2"/>
+            <text x="152" y="151" font-size="9" class="m-ink2">字号</text>
+            <rect x="204" y="147" width="84" height="4" rx="2" fill="#e6eaf0"/><rect x="204" y="147" width="40" height="4" rx="2" fill="#4f6ef7"/><circle cx="244" cy="149" r="5" fill="#fff" stroke="#4f6ef7" stroke-width="2"/>
+            <text x="152" y="172" font-size="9" class="m-ink2">主题</text>
+            <rect x="204" y="161" width="112" height="16" rx="5" fill="#f1f3f6"/><rect x="206" y="163" width="53" height="12" rx="4" fill="#fff"/>
+            <text x="232" y="172" font-size="8" text-anchor="middle" class="m-ink">浅色</text><text x="286" y="172" font-size="8" text-anchor="middle" class="m-ink3">深色</text>
+            <text x="152" y="194" font-size="9" class="m-ink2">农历</text>
+            <rect x="204" y="183" width="112" height="16" rx="5" fill="#f1f3f6"/><rect x="261" y="185" width="53" height="12" rx="4" fill="#fff"/>
+            <text x="232" y="194" font-size="8" text-anchor="middle" class="m-ink3">关闭</text><text x="287" y="194" font-size="8" text-anchor="middle" class="m-ink">开启</text>
+            <text x="152" y="216" font-size="9" class="m-ink2">穿透模式</text>
+            <rect x="204" y="205" width="112" height="16" rx="5" fill="#f1f3f6"/><rect x="206" y="207" width="53" height="12" rx="4" fill="#fff"/>
+            <text x="232" y="216" font-size="8" text-anchor="middle" class="m-ink">关闭</text><text x="286" y="216" font-size="8" text-anchor="middle" class="m-ink3">开启</text>
+            <text x="152" y="238" font-size="9" class="m-ink2">贴边隐藏</text>
+            <rect x="204" y="227" width="112" height="16" rx="5" fill="#f1f3f6"/><rect x="261" y="229" width="53" height="12" rx="4" fill="#fff"/>
+            <text x="232" y="238" font-size="8" text-anchor="middle" class="m-ink3">手动</text><text x="287" y="238" font-size="8" text-anchor="middle" class="m-ink">自动</text>
+          </g>
+          <!-- 查看日志高亮行 -->
+          <rect x="148" y="250" width="170" height="28" rx="8" fill="#e3edff" stroke="#9db9ff"/>
+          <g transform="translate(163,264)" fill="none" stroke="#1a3f8f" stroke-width="1.5" stroke-linejoin="round">
+            <path d="M-6,-4 C-6,-5 -5.2,-5.8 -4.2,-5.8 H-1.4 L0.4,-3.8 H4.2 C5.2,-3.8 6,-3 6,-2 V4 C6,5 5.2,5.8 4.2,5.8 H-4.2 C-5.2,5.8 -6,5 -6,4 Z"/>
+          </g>
+          <text x="176" y="268" font-size="10.5" font-weight="600" fill="#1a3f8f">查看日志</text>
+          <text x="310" y="267" text-anchor="end" font-size="8.5" fill="#4a6bc4">打开文件夹 ›</text>
+          <text x="233" y="298" text-anchor="middle" font-size="8" class="m-ink3">更多说明见随附《使用手册.html》</text>
+          <line x1="152" y1="312" x2="314" y2="312" class="m-line"/>
+          <text x="233" y="328" text-anchor="middle" font-size="8" class="m-ink3">桌面备忘录 轻量版 · v2.1.11</text>
+          <text x="183" y="388" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">① 顶栏齿轮打开设置，面板底部是「查看日志」</text>
+
+          <!-- 右：托盘菜单 -->
+          <rect x="430" y="34" width="230" height="204" rx="8" fill="#ffffff" stroke="#d5dbe5" filter="url(#wsh)"/>
+          <text x="444" y="55" font-size="10.5" font-weight="700" class="m-ink">桌面备忘录 轻量版 v2.1.11</text>
+          <line x1="440" y1="65" x2="650" y2="65" class="m-line"/>
+          <text x="448" y="85" font-size="10.5" class="m-ink">隐藏备忘录</text>
+          <text x="448" y="107" font-size="10.5" class="m-ink">置顶显示</text>
+          <path d="M638,102 l2.5,2.5 l5,-5" fill="none" stroke="#2f6fed" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="448" y="129" font-size="10.5" class="m-ink">穿透模式（纯文字透明阅读）</text>
+          <rect x="436" y="139" width="218" height="28" rx="5" fill="#e3edff"/>
+          <g transform="translate(452,153)" fill="none" stroke="#1a3f8f" stroke-width="1.5" stroke-linejoin="round">
+            <path d="M-6,-4 C-6,-5 -5.2,-5.8 -4.2,-5.8 H-1.4 L0.4,-3.8 H4.2 C5.2,-3.8 6,-3 6,-2 V4 C6,5 5.2,5.8 4.2,5.8 H-4.2 C-5.2,5.8 -6,5 -6,4 Z"/>
+          </g>
+          <text x="466" y="157" font-size="10.5" font-weight="600" fill="#1a3f8f">查看日志</text>
+          <line x1="440" y1="176" x2="650" y2="176" class="m-line"/>
+          <text x="448" y="196" font-size="10.5" class="m-ink">退出</text>
+          <text x="545" y="262" text-anchor="middle" class="anno-s">右键任务栏右下角的托盘图标（可能在 ^ 里）</text>
+          <text x="545" y="388" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">② 任务栏托盘右键菜单里的「查看日志」</text>
+        </svg>
+        <figcaption>图 9：两个查看日志的入口——设置面板底部（左）与托盘右键菜单（右），位置都用蓝色高亮标出</figcaption>
+      </figure>
+    </section>
+
+    <!-- 9 -->
+    <section class="card" id="log">
+      <h2><span class="num">9</span>月度日志</h2>
+      <p class="lead">程序会自动把每条待办记进当月的 Markdown 文档，每月一份，一条待办占一行，方便日后追溯。</p>
+
+      <h3>文件位置</h3>
+      <p>日志放在<b>程序自己旁边</b>：<code>桌面备忘录.exe 同目录\logs\YYYY-MM.md</code>。比如 exe 在 <code>D:\Tools\桌面备忘录\</code>，12 月的日志就是 <code>D:\Tools\桌面备忘录\logs\2026-12.md</code>。用记事本、Typora、VS Code 等任意 Markdown 编辑器都能打开。</p>
+      <div class="callout">
+        <b>怎么打开日志：</b>不用自己翻目录。两个入口任选——<b>设置面板底部「查看日志」</b>，或 <b>右键任务栏托盘的备忘录图标 →「查看日志」</b>。程序会自动打开日志文件夹，并选中当月文档。
+      </div>
+
+      <figure class="fig">
+        <svg viewBox="0 0 720 150" role="img" aria-label="日志编号的组成示意">
+          <text x="360" y="24" text-anchor="middle" class="anno">编号 = 创建日期 + 当天序号（同一天按创建先后递增，改标题不变）</text>
+          <rect x="200" y="38" width="320" height="60" rx="12" fill="var(--paper)" stroke="var(--line)"/>
+          <text x="248" y="82" font-family="Consolas, 'Cascadia Mono', monospace" font-size="36" font-weight="700" fill="var(--ink)" textLength="224" lengthAdjust="spacing">20261224-01</text>
+          <line x1="248" y1="92" x2="330" y2="92" stroke="#2f6fed" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="332" y1="92" x2="370" y2="92" stroke="#22a06b" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="373" y1="92" x2="411" y2="92" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="433" y1="92" x2="472" y2="92" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="289" y="114" text-anchor="middle" class="anno-b">年</text>
+          <text x="351" y="114" text-anchor="middle" class="anno-b">月</text>
+          <text x="392" y="114" text-anchor="middle" class="anno-b">日</text>
+          <path d="M453,96 L453,106 L490,106" class="dash"/>
+          <text x="496" y="110" class="anno">当天第几条（从 01 起）</text>
+        </svg>
+        <figcaption>图 8：编号拆解——例 <code>20261224-01</code> 表示 2026 年 12 月 24 日创建的第 1 条待办</figcaption>
+      </figure>
+
+      <h3>表格共 10 列</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>列</th><th>怎么填</th></tr>
+          <tr><td>编号</td><td>创建日期 + 当天序号，如 <code>20261224-01</code>、<code>20261224-02</code>。按当天创建先后递增，自动分配不重号；改标题编号不变。</td></tr>
+          <tr><td>创建时间</td><td>这条待办被创建的时间（月-日 时:分）。</td></tr>
+          <tr><td>日志内容</td><td>待办标题（显示最新标题；标题里的 <code>|</code> 会自动转义，不会撑乱表格）。</td></tr>
+          <tr><td>优先级</td><td>紧急重要 / 重要不紧急 / 紧急不重要 / 不重要不紧急。</td></tr>
+          <tr><td>截止时间</td><td>普通待办写设定的截止（如「12-24 15:00」），没设显示「未设置」。<b>循环待办</b>写规则 + 下次截止，如「每天 09:00（下次 12-26 09:00）」「每周 一、三 09:00（跳过周末）（下次 12-28 09:00）」「每月 31 号 09:00（下次 12-31 09:00）」；已删除的循环待办只写规则。</td></tr>
+          <tr><td>提醒是否确认</td><td>只记你点「我知道了」的情况：全部点过写「是（3/3 级）」，点过一部分写「部分（2/4 级）」，一个没点写「否」，还没触发过提醒或没设截止写「—」。</td></tr>
+          <tr><td>过程改期</td><td>没改过写「否」；改过写「是（12-24 12:10：14:00 → 15:30）」，多次改期用「；」分隔。</td></tr>
+          <tr><td>完成时间</td><td>完成的时间；未完成写「—」；删除的待办该行保留，写「已删除（时间）」。<b>循环待办</b>写最近一次完成的「最近 12-25 11:47」，还没完成过写「—」。</td></tr>
+          <tr><td>逾期时间</td><td>没逾期写「—」；逾期完成写晚于截止的时长（如「1 小时 20 分」）；未完成但已超时写「已逾期 25 分钟」。<b>循环待办</b>写「累计 2 次（最近 1 小时 20 分）」：累计是历史逾期总次数，最近是最近一次逾期时长（仍处于逾期时就是已经过去的时间）。</td></tr>
+          <tr><td>总耗时</td><td>完成时间 − 创建时间，完成那一刻自动填上；未完成或已删除写「—」。<b>循环待办</b>写「已完成 5 次（最近用时 51 分钟）」：已完成是本条累计完成的轮数，最近用时是最近一轮从周期开始到勾选完成的时间；还没完成过写「—」。</td></tr>
+        </table>
+      </div>
+
+      <div class="callout">
+        <b>循环待办示例（同一条待办、同一行）：</b><br>
+        截止时间「每天 09:47（下次 12-26 09:47）」 · 完成时间「最近 12-25 11:47」 · 逾期时间「累计 2 次（最近 2 小时）」 · 总耗时「已完成 1 次（最近用时 2 小时）」。
+      </div>
+
+      <h3>自动归档（已完成超过 1 天）</h3>
+      <p>已完成的待办不会一直留在列表里：勾选完成后先沉到底部；从完成时间算起超过 <b>1 天（24 小时）</b>，程序自动把它移入归档——列表里不再显示，月度日志里那一行原样保留（完成时间、逾期时间、总耗时都不变）。</p>
+
+      <figure class="fig">
+        <svg viewBox="0 0 720 252" role="img" aria-label="已完成待办超过一天自动归档的流程与提示气泡">
+          <!-- 流程四步 -->
+          <rect x="30" y="30" width="150" height="86" rx="10" class="m-window m-shadow"/>
+          <text x="105" y="53" text-anchor="middle" font-size="11.5" font-weight="700" class="m-ink">① 勾选完成</text>
+          <text x="105" y="72" text-anchor="middle" font-size="9.5" class="m-ink2">沉到列表底部</text>
+          <text x="105" y="86" text-anchor="middle" font-size="9.5" class="m-ink2">显示在「已完成」分组</text>
+          <line x1="182" y1="73" x2="196" y2="73" stroke="#8a94a3" stroke-width="1.4" marker-end="url(#arrG)"/>
+          <rect x="200" y="30" width="150" height="86" rx="10" class="m-window m-shadow"/>
+          <text x="275" y="53" text-anchor="middle" font-size="11.5" font-weight="700" class="m-ink">② 24 小时内</text>
+          <text x="275" y="72" text-anchor="middle" font-size="9.5" class="m-ink2">仍留在列表里</text>
+          <text x="275" y="86" text-anchor="middle" font-size="9.5" class="m-ink2">可再点复选框取消完成</text>
+          <line x1="352" y1="73" x2="366" y2="73" stroke="#8a94a3" stroke-width="1.4" marker-end="url(#arrG)"/>
+          <rect x="370" y="30" width="150" height="86" rx="10" class="m-window m-shadow"/>
+          <text x="445" y="53" text-anchor="middle" font-size="11.5" font-weight="700" class="m-ink">③ 超过 24 小时</text>
+          <text x="445" y="72" text-anchor="middle" font-size="9.5" class="m-ink2">自动归档到日志</text>
+          <text x="445" y="86" text-anchor="middle" font-size="9.5" class="m-ink2">从列表移除 · 日志行保留</text>
+          <line x1="522" y1="73" x2="536" y2="73" stroke="#8a94a3" stroke-width="1.4" marker-end="url(#arrG)"/>
+          <rect x="540" y="30" width="150" height="86" rx="10" class="m-window m-shadow"/>
+          <text x="615" y="53" text-anchor="middle" font-size="11.5" font-weight="700" class="m-ink">④ 查看历史</text>
+          <text x="615" y="72" text-anchor="middle" font-size="9.5" class="m-ink2">设置 / 托盘右键</text>
+          <text x="615" y="86" text-anchor="middle" font-size="9.5" class="m-ink2">→「查看日志」</text>
+
+          <!-- 气泡提示 -->
+          <text x="110" y="142" class="anno">前 3 次归档：弹出提示气泡（约 6.5 秒自动消失）</text>
+          <rect x="110" y="152" width="510" height="60" rx="12" fill="#ffffff" stroke="#dfe4ec" filter="url(#wsh)"/>
+          <rect x="110" y="152" width="4" height="60" rx="2" fill="#2f6fed"/>
+          <g transform="translate(136,182)" fill="none" stroke="#2f6fed" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M-8,-2 C-8,-7 -4.5,-10.5 0,-10.5 C4.5,-10.5 8,-7 8,-2 C8,5 11,8 11,8 H-11 C-11,8 -8,5 -8,-2 Z M-2.6,12 C-1.8,13.6 1.8,13.6 2.6,12"/>
+          </g>
+          <text x="158" y="177" font-size="12" font-weight="600" class="m-ink">已完成内容已超过 24 小时，已记录到日志</text>
+          <text x="158" y="195" font-size="10.5" class="m-ink2">可在 设置 → 查看日志 查询历史记录</text>
+          <text x="360" y="236" text-anchor="middle" class="anno">第 4 次起不再弹气泡，改为静默归档；穿透模式下改用 Windows 系统通知</text>
+        </svg>
+        <figcaption>图 10：已完成待办的自动归档流程——完成 24 小时后从列表移到日志，前 3 次会弹气泡告知</figcaption>
+      </figure>
+
+      <ul>
+        <li><b>前 3 次弹提示气泡：</b>文案就是「已完成内容已超过 24 小时，已记录到日志」＋「可在 设置 → 查看日志 查询历史记录」，约 6.5 秒自动消失；第 4 次起静默归档，不再打扰。次数记录在数据文件里，重启程序也不会重置。</li>
+        <li><b>什么时候触发：</b>启动程序时先检查一次；运行中到点自动归档（窗口显示时约每分钟检查一次，隐藏到托盘时也会按归档时刻触发）。</li>
+        <li><b>取消完成要趁早：</b>归档前可以随时再点一次复选框取消完成；归档后列表里不再有它，只能到日志里查历史。</li>
+        <li><b>穿透模式下：</b>归档提示改用 Windows 系统通知，不弹应用内气泡。</li>
+        <li><b>删除的待办：</b>同样移入归档并在日志里标注「已删除（时间）」，与自动归档一样不再显示在列表和未完成统计中。</li>
+      </ul>
+
+      <h3>几个细节</h3>
+      <ul>
+        <li><b>跨月完成：</b>仍然写回它创建当月那份文档。例如 12 月创建、1 月完成，会更新 <code>2026-12.md</code> 里对应的那一行。</li>
+        <li><b>自动维护：</b>新增、改期、提醒确认、完成、删除都会重写对应行，不需要手动编辑；文档内容没变时不会重复写盘。</li>
+        <li><b>刷新时机：</b>「已逾期 X 分钟」会在启动程序、退出程序或任意操作时刷新，不会每分钟自动跳秒；循环待办的「本次逾期 X」和「累计 N 次（最近 X）」同样按这个时机刷新。</li>
+        <li><b>备份与清理：</b>直接复制 <code>logs</code> 文件夹即可备份；月度文档由程序按数据自动重写，手动修改文档内容会被覆盖。想彻底清空历史需同时删除数据文件里的归档记录（或整个 <code>memo-data.json</code>）和 <code>logs</code> 文件夹。</li>
+        <li><b>旧日志自动搬到新位置：</b>从 v2.1.6 及更早版本升级后首次启动，程序会把旧位置 <code>%APPDATA%\desk-memo\logs</code> 里的 <code>.md</code> 文件拷到 exe 同目录的 <code>logs</code>；新版目录已有同名文件则不覆盖，旧文件原样保留不删。</li>
+        <li><b>exe 目录不可写时：</b>若把 exe 放在 <code>C:\Program Files</code> 等受保护目录，程序会自动退回 <code>%APPDATA%\desk-memo\logs</code> 写日志。建议把 exe 放在普通文件夹（如 D 盘工具目录），日志就和程序在一起。</li>
+        <li><b>老数据补录：</b>从旧版升级到 v2.1.6 后首次启动，会为已有待办补编号，并按现有数据补一行日志（创建时间、截止、完成时间等）。此前没有记录过的改期与提醒确认过程无法补，会显示「否 / —」。</li>
+      </ul>
+      <details>
+        <summary>看一眼日志长什么样</summary>
+        <div class="body">
+          <p>打开当月文件后，表头下每一行就是一条待办，例如：</p>
+          <p><code>| 20261224-01 | 12-24 09:08 | 培训全员 AI 技能… | 紧急重要 | 12-24 15:30 | 是（3/3 级） | 否 | 12-24 15:28 | — | 6 小时 20 分 |</code></p>
+          <p>直接打开 <code>logs</code> 文件夹里的 <code>.md</code> 文件阅读即可；用支持 Markdown 表格预览的编辑器看会更整齐。</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- 10 -->
+    <section class="card" id="hotkey">
+      <h2><span class="num">10</span>快捷键与托盘</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><th style="width:180px">操作</th><th>方式</th></tr>
+          <tr><td>切换穿透模式</td><td><span class="kbd">Ctrl</span> + <span class="kbd">Alt</span> + <span class="kbd">M</span>（全局快捷键，其他程序在前台时也生效）</td></tr>
+          <tr><td>唤醒隐藏的窗口</td><td>再次双击「桌面备忘录.exe」</td></tr>
+          <tr><td>收起到托盘</td><td>点顶栏最右侧的收起图标，或窗口右上角关闭按钮</td></tr>
+          <tr><td>退出穿透模式</td><td>右上角穿透按钮 / 托盘右键「退出穿透模式」 / <span class="kbd">Ctrl</span> + <span class="kbd">Alt</span> + <span class="kbd">M</span></td></tr>
+          <tr><td>打开日志文件夹</td><td>设置面板底部「查看日志」，或托盘右键「查看日志」（会自动选中当月文档）</td></tr>
+          <tr><td>打开设置</td><td>顶栏功能区里的齿轮图标</td></tr>
+          <tr><td>彻底退出程序</td><td>右键任务栏右下角托盘图标 → 「退出」；此时会把数据与日志写盘</td></tr>
+          <tr><td>查看版本号</td><td>设置面板最底部，或托盘右键菜单最上方</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="card" id="data">
+      <h2><span class="num">11</span>数据与备份</h2>
+      <div class="grid2">
+        <div class="tile">
+          <h4>数据文件</h4>
+          <p><code>%APPDATA%\desk-memo\memo-data.json</code><br>保存全部待办、设置、窗口位置与大小；格式与原 Electron 版通用。</p>
+        </div>
+        <div class="tile">
+          <h4>日志文件（跟着程序走）</h4>
+          <p><code>桌面备忘录.exe 同目录\logs\YYYY-MM.md</code><br>每月一份，和 exe 放在一起；由程序根据数据自动重写生成。</p>
+        </div>
+      </div>
+      <ul style="margin-top:14px">
+        <li><b>备份：</b>退出程序后，把 exe 同目录的 <code>logs</code> 文件夹和 <code>%APPDATA%\desk-memo\memo-data.json</code> 一起复制即可；换电脑时把 exe、logs 文件夹、数据文件一起拷过去。</li>
+        <li><b>数据与日志位置：</b>数据文件固定放在 <code>%APPDATA%\desk-memo</code>，不随 exe 移动；日志跟着 exe 走（exe 同目录的 <code>logs</code>），移动 exe 时请把 <code>logs</code> 文件夹一起移走。</li>
+        <li><b>不要同时编辑数据文件：</b>程序运行期间会用内存中的数据覆盖它；要手动改，先退出程序。</li>
+        <li>所有数据只存在本机，不联网、不上传。</li>
+      </ul>
+    </section>
+
+    <!-- 12 -->
+    <section class="card" id="faq">
+      <h2><span class="num">12</span>常见问题</h2>
+
+      <details>
+        <summary>双击新 exe 没反应，或看到的还是旧界面？</summary>
+        <div class="body"><p>多半是旧版本还在托盘里运行，单实例机制让它直接唤起了旧窗口。右键任务栏右下角托盘图标，核对菜单最上方的版本号，点「退出」；确认旧窗口消失后，再双击新 exe。启动后到 设置 底部确认版本号是否为 v2.1.11。</p></div>
+      </details>
+
+      <details>
+        <summary>已经完成的待办，第二天怎么不见了？</summary>
+        <div class="body"><p>这是<strong>自动归档</strong>：完成超过 1 天（24 小时）的待办会从列表移到归档，避免列表越积越长；记录没有丢，打开当月日志仍能看到完整一行（完成时间、逾期时间、总耗时都在）。前 3 次归档会弹提示气泡，之后静默处理。归档前想留着就再点一次复选框取消完成；归档后不会回到列表。</p></div>
+      </details>
+
+      <details>
+        <summary>日志文件去哪里找？</summary>
+        <div class="body"><p>日志就在「桌面备忘录.exe」旁边的 <code>logs</code> 文件夹里，每月一个 <code>YYYY-MM.md</code>。不用自己翻目录：点设置面板底部的「查看日志」，或托盘右键 →「查看日志」，会自动打开文件夹并选中当月文档。若 exe 放在 Program Files 这类不可写目录，日志会自动改写到 <code>%APPDATA%\desk-memo\logs</code>。</p></div>
+      </details>
+
+      <details>
+        <summary>Windows 11 提示「智能应用控制已阻止可能不安全的应用」？</summary>
+        <div class="body">
+          <p>这是未签名程序的常见拦截，与程序功能无关。最简单的办法：双击随包的「关闭智能应用控制.bat」→ 弹出授权窗口点「是」→ 按提示输入 Y 回车立即重启（或直接回车稍后重启）。脚本只做两件事：关闭系统「智能应用控制」开关，并解除同目录 exe 的「来自网络」标记。</p>
+          <p>也可以手动：Windows 安全中心 → 应用和浏览器控制 → 智能应用控制设置 → 关闭。注意 SAC 一旦关闭，不重装系统无法重新开启，请自行权衡。若设置里没有这个开关，说明电脑被公司/学校统一策略管控。</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>穿透模式下字看不见？</summary>
+        <div class="body"><p>穿透文字默认是黑色。若壁纸也是浅色或偏白，请到 设置 →「穿透字色」切为「白字」；壁纸较深时保持默认黑字或切回黑字即可。</p></div>
+      </details>
+
+      <details>
+        <summary>穿透模式下拖不动窗口，或点不到编辑/删除？</summary>
+        <div class="body"><p>穿透模式是纯阅读状态，本身不支持勾选、编辑、删除和缩放，这是设计如此。需要修改内容时请先退出穿透模式（右下角胶囊里的穿透按钮、托盘右键或 Ctrl+Alt+M）。移动窗口可以按住右上角功能区的加宽胶囊拖动。</p></div>
+      </details>
+
+      <details>
+        <summary>贴边收成窄条后，鼠标移开它又缩回去了？</summary>
+        <div class="body"><p>这是自动收回：鼠标离开窄条约 0.8 秒后收起。想让它一直展开，把滑出后的窗口从屏幕边缘用鼠标拖离，就会恢复成普通窗口，不再自动收起。如果不想拖动边缘就自动贴边，可在 设置 →「贴边隐藏」改为「手动」。</p></div>
+      </details>
+
+      <details>
+        <summary>贴边收成窄条后，快到期了会提醒吗？</summary>
+        <div class="body"><p>会。只要某条未完成待办距截止不足 60 分钟或已逾期，窄条会自动优先显示它并换成警示配色：底色与边框变色、截止文字加粗，并出现「提醒 / 逾期」徽标（1 小时内琥珀色、30 分钟内橙色、5 分钟内红色、逾期深红）。到了提醒点（提前 1 小时 / 30 分钟 / 5 分钟 / 逾期）的那个瞬间，窄条还会切到该条并闪烁几次。此时窗口是收起的，应用内提醒条看不到；把鼠标滑上窄条展开窗口，就能看到带「我知道了」的提醒条并确认。</p></div>
+      </details>
+
+      <details>
+        <summary>为什么日志里有的待办显示「已逾期 25 分钟」，过一会儿没变？</summary>
+        <div class="body"><p>逾期时长不是实时跳秒的，只在启动程序、退出程序或发生任意操作时刷新一次。正常使用中随手点一下就会更新。</p></div>
+      </details>
+
+      <details>
+        <summary>日志里「提醒是否确认」为什么一直显示「否」或「—」？</summary>
+        <div class="body"><p>「—」表示还没设截止时间，或者还没触发过任何一档提醒；「否」表示提醒弹过了但一个「我知道了」都没点。确认了哪一档，就按「已确认级数 / 总级数」显示，例如设了截止后 4 个节点都点过，会显示「是（4/4 级）」。</p></div>
+      </details>
+
+      <details>
+        <summary>改期后为什么又提醒了一次？</summary>
+        <div class="body"><p>修改截止时间会重置提醒计时，按新的截止时间重新走四级提醒，避免旧提醒干扰新计划。日志的「过程改期」会完整记录每次改动。</p></div>
+      </details>
+
+      <details>
+        <summary>循环待办怎么设置？完成后会消失吗？</summary>
+        <div class="body"><p>点编辑里的「截止时间」打开日历弹窗，在下半部分「重复」区选 每天 / 每周 / 每月，点「确定」后保存即可；列表里该条会带 ↻ 标记。循环待办勾选完成代表<strong>完成本轮</strong>，不会沉底也不会被归档，而是立刻滚到下一周期并重新开始提醒。想彻底停掉循环，把「重复」改回「不重复」或删除待办即可。</p></div>
+      </details>
+
+      <details>
+        <summary>「已逾期 N 次」是怎么算的？大小周的周次从哪天算起？</summary>
+        <div class="body"><p>循环待办每错过一个周期（到点未完成）记 1 次逾期，列表徽标只显示<strong>连续</strong>逾期次数：第 1 次仍显示「已逾期 X 小时」，第 2 次起显示「已逾期 N 次，本次逾期 X 小时」；勾选完成本轮后连续次数清零，但日志里的「累计 N 次」保留历史总数。大小周以启用循环时的截止时间所在那一周为起始周（弹窗里的「本周 大周 / 小周」），之后每 7 天交替：大周周六周日都休，小周只休周日，落在休息日的周期顺延到下一个工作日。</p></div>
+      </details>
+
+      <details>
+        <summary>窗口最小能多小？顶栏日期怎么不见了？</summary>
+        <div class="body"><p>最小 280×220。窗口变窄时顶栏会先隐藏农历，再隐藏日期两行，始终保留时间——这是为了不跟右侧功能区挤在一起。把窗口拉宽或调小字号即可恢复。</p></div>
+      </details>
+
+      <details>
+        <summary>日志文件可以用 Excel 打开吗？</summary>
+        <div class="body"><p>日志是 Markdown 表格，用文本编辑器或支持 Markdown 的编辑器（Typora、VS Code 等）最方便。如果一定要在 Excel 里看，可把表格行按「|」分列导入，或直接看原文。</p></div>
+      </details>
+    </section>
+
+  </main>
+
+  <footer>
+    桌面备忘录 · 轻量版 v2.1.11 · 使用手册 · 2026-12-25
+  </footer>
+</div>
+
+<script>
+  // 目录高亮：滚动时标记当前章节
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+    function onScroll() {
+      var y = window.scrollY + 90;
+      var idx = 0;
+      for (var i = 0; i < secs.length; i++) {
+        if (secs[i] && secs[i].offsetTop <= y) idx = i;
+      }
+      links.forEach(function (a, i) { a.classList.toggle('active', i === idx); });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  })();
+</script>
+</body>
+</html>
