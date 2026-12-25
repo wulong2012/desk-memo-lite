@@ -1,0 +1,17 @@
+# 构建产物
+bin/
+obj/
+out/
+out4*/
+dist/
+*.user
+
+# 本地测试数据、日志与截图
+.testprofile/
+shots/
+logs/
+*.log
+*.tmp
+
+# 个人数据（永远不要提交）
+memo-data.json
